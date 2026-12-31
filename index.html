@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070a18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Happy New Year 2027 ✨❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold:#ffd97d; --rose:#ff8fb1; --cream:#fff8ee;
+      --muted:rgba(255,248,238,.72);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html,body {
+      width:100%; min-height:100dvh; overflow:hidden;
+      color:var(--cream); background:#070a18;
+      font-family:"Fredoka","Cairo",system-ui,sans-serif;
+      touch-action:manipulation;
+    }
+    body {
+      background:
+        radial-gradient(circle at 50% 18%,rgba(255,217,125,.09),transparent 44%),
+        radial-gradient(circle at 22% 72%,rgba(255,143,177,.08),transparent 45%),
+        linear-gradient(180deg,#070a18 0%,#0d132b 52%,#171029 100%);
+    }
+    canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+    #treeCanvas { position:absolute; width:min(86vw,340px); height:min(56vh,420px); }
+    .hud {
+      position:fixed; z-index:20; top:calc(14px + env(safe-area-inset-top));
+      left:16px; right:16px; display:flex; justify-content:space-between; align-items:center;
+    }
+    .dots { display:flex; gap:6px; padding:6px 12px; border-radius:999px;
+      background:rgba(8,11,26,.55); border:1px solid rgba(255,255,255,.1);
+    }
+    .dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.25); transition:.35s; }
+    .dot.active { width:18px; border-radius:999px; background:linear-gradient(90deg,var(--gold),var(--rose)); }
+    .dot.done { background:rgba(255,217,125,.72); }
+    .skip {
+      appearance:none; border:1px solid rgba(255,255,255,.16); border-radius:999px;
+      background:rgba(8,11,26,.55); color:var(--muted); padding:6px 14px;
+      font:600 13px inherit; cursor:pointer;
+    }
+    .skip.hidden { opacity:0; pointer-events:none; }
+    main { position:fixed; z-index:10; inset:0; display:grid; place-items:center;
+      padding:calc(64px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+    }
+    .stage {
+      position:absolute; width:calc(100% - 40px); min-height:40vh;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; opacity:0; visibility:hidden; transform:translateY(14px) scale(.985);
+      transition:.65s ease; pointer-events:none;
+    }
+    .stage.active { opacity:1; visibility:visible; transform:none; pointer-events:auto; }
+    .badge { font-size:13px; letter-spacing:2.5px; text-transform:uppercase; color:var(--gold);
+      background:rgba(255,217,125,.1); border:1px solid rgba(255,217,125,.28);
+      padding:6px 16px; border-radius:999px; margin-bottom:14px;
+    }
+    h1 { max-width:620px; font-size:clamp(28px,7.6vw,44px); line-height:1.35;
+      background:linear-gradient(135deg,#fff6df,var(--gold),#ffb6c9);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      text-shadow:0 0 36px rgba(255,217,125,.22); margin-bottom:10px;
+    }
+    .intro-sub { font-size:clamp(14px,4vw,17px); color:var(--muted); max-width:300px; line-height:1.65; }
+    .tree-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; }
+    #treeCanvas { position:relative; display:block; }
+    .tree-caption { min-height:28px; color:var(--gold); font-size:clamp(15px,4.1vw,18px); font-weight:700; }
+    .year { display:flex; flex-direction:column; align-items:center; gap:14px; direction:ltr; }
+    .year-kicker { min-height:26px; color:var(--muted); font-size:clamp(14px,3.8vw,16px); }
+    .year-display { display:flex; font-size:clamp(72px,21vw,118px); font-weight:700; line-height:1;
+      color:#fff6df; text-shadow:0 0 22px rgba(255,217,125,.45),0 0 56px rgba(244,185,66,.25);
+    }
+    .slot { position:relative; width:.72em; height:1.08em; overflow:hidden; }
+    .digit { position:absolute; inset:0; display:grid; place-items:center; transition:.85s cubic-bezier(.22,1,.36,1),opacity .65s; }
+    .digit.new { transform:translateY(115%) scale(.8); opacity:0;
+      background:linear-gradient(180deg,#fff6df,var(--gold),var(--rose));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .year.switch .digit.old { transform:translateY(-115%) scale(.8); opacity:0; }
+    .year.switch .digit.new { transform:none; opacity:1; }
+    .glow-line { width:140px; height:3px; border-radius:999px;
+      background:linear-gradient(90deg,transparent,var(--gold),var(--rose),transparent);
+      opacity:.35; transform:scaleX(.4); transition:.7s;
+    }
+    .year.switch .glow-line { opacity:1; transform:scaleX(1.3); box-shadow:0 0 18px rgba(255,217,125,.55); }
+    .card { width:min(92vw,430px); position:relative; overflow:hidden;
+      background:rgba(14,18,40,.68); border:1px solid rgba(255,217,125,.28); border-radius:26px;
+      padding:28px 22px 24px; backdrop-filter:blur(18px);
+      box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 40px rgba(255,217,125,.08),inset 0 1px 0 rgba(255,255,255,.14);
+    }
+    .card:before { content:""; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(circle at 50% 0%,rgba(255,217,125,.12),transparent 55%);
+    }
+    .card-year { direction:ltr; font-size:clamp(18px,5vw,22px); font-weight:700; letter-spacing:1.5px;
+      background:linear-gradient(90deg,#fff6df,var(--gold),var(--rose));
+      -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:12px;
+    }
+    .divider { width:64px; height:2px; margin:0 auto 18px; border-radius:999px;
+      background:linear-gradient(90deg,transparent,var(--gold),transparent); opacity:.7;
+    }
+    .lines { display:flex; flex-direction:column; gap:14px; font-size:clamp(17px,4.7vw,20px);
+      font-weight:700; line-height:1.9;
+    }
+    .line { opacity:0; transform:translateY(10px); transition:.8s ease; }
+    .line.show { opacity:1; transform:none; }
+    .line.highlight { color:var(--gold); font-size:clamp(19px,5.2vw,22px); }
+    .hearts { margin-top:18px; font-size:20px; letter-spacing:6px; opacity:0; transition:.8s; }
+    .hearts.show { opacity:1; }
+    .replay { margin-top:18px; appearance:none; border:1px solid rgba(255,217,125,.35);
+      background:rgba(255,217,125,.12); color:var(--gold); border-radius:999px;
+      padding:9px 22px; font:700 14px inherit; cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="hud">
+    <div class="dots" aria-hidden="true"><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <button class="skip" id="skip">Skip ⟶</button>
+  </div>
+  <main>
+    <section class="stage active" id="stage0">
+      <div class="badge">New Year’s Eve</div>
+      <h1>Ready for a New Beginning ✨</h1>
+      <p class="intro-sub">A quiet moment to say goodbye to the past year and welcome a brighter one 🤍</p>
+    </section>
+    <section class="stage" id="stage1">
+      <div class="tree-wrap">
+        <canvas id="treeCanvas"></canvas>
+        <div class="tree-caption" id="treeCaption">Drawing the New Year tree… ✨</div>
+      </div>
+    </section>
+    <section class="stage" id="stage2">
+      <div class="year" id="year">
+        <div class="year-kicker" id="yearKicker">Goodbye 2026…</div>
+        <div class="year-display"><span>202</span><span class="slot"><span class="digit old">6</span><span class="digit new">7</span></span></div>
+        <div class="glow-line"></div>
+      </div>
+    </section>
+    <section class="stage" id="stage3">
+      <div class="card">
+        <div class="card-year">Happy New Year 2027 ✨</div>
+        <div class="divider"></div>
+        <div class="lines">
+          <div class="line highlight">Wishing you all the best, always ❤️</div>
+          <div class="line">May this year bring you peace of mind, laughter from the heart, and beautiful days just as lovely as your soul 🤍</div>
+          <div class="line">And may all your dreams come true, filled with goodness, happiness, and success 💕</div>
+        </div>
+        <div class="hearts" id="hearts">❤️ 🤍 💕 ✨</div>
+      </div>
+      <button class="replay" id="replay">Replay ↻</button>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const sky=document.getElementById('sky'),ctx=sky.getContext('2d');
+      const tree=document.getElementById('treeCanvas'),tctx=tree.getContext('2d');
+      const stages=[0,1,2,3].map(i=>document.getElementById('stage'+i));
+      const dots=[...document.querySelectorAll('.dot')];
+      const skip=document.getElementById('skip'),replay=document.getElementById('replay');
+      const lines=[...document.querySelectorAll('.line')],hearts=document.getElementById('hearts');
+      let W,H,dpr,stage=0,timers=[],stars=[],sparks=[],rockets=[],progress=0,treeFrame;
+      function resize(){
+        dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
+        sky.width=W*dpr; sky.height=H*dpr; sky.style.width=W+'px'; sky.style.height=H+'px';
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        stars=Array.from({length:Math.min(130,W*H/4800)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.4,p:Math.random()*6.28,s:Math.random()+.5}));
+        const r=tree.getBoundingClientRect(),tw=r.width||300,th=r.height||380;
+        tree.width=tw*dpr;tree.height=th*dpr;tctx.setTransform(dpr,0,0,dpr,0,0);
+      }
+      addEventListener('resize',resize);resize();
+      const palettes=[['#fff4cf','#ffd97d','#f4b942'],['#ffe6ef','#ff8fb1','#ff5c8a'],['#e6f0ff','#a8c7ff','#ffd97d']];
+      function rocket(x=W*(.2+Math.random()*.6),y=H*(.12+Math.random()*.28)){
+        rockets.push({x,y:H+10,tx:x,ty:y,vx:(Math.random()-.5)*1.2,vy:-10,pal:palettes[Math.floor(Math.random()*palettes.length)],trail:[]});
+      }
+      function burst(x,y,pal=palettes[Math.floor(Math.random()*palettes.length)],n=70){
+        for(let i=0;i<n;i++){const a=Math.PI*2*i/n+(Math.random()-.5)*.15,v=Math.random()*4+1;
+          sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:pal[Math.floor(Math.random()*pal.length)],r:Math.random()*1.8+1});
+        }
+      }
+      function animateSky(){
+        ctx.clearRect(0,0,W,H);
+        const now=performance.now()/1000;
+        stars.forEach(s=>{ctx.globalAlpha=.35+.55*(.5+.5*Math.sin(now*s.s+s.p));ctx.fillStyle='#ffeec7';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();});
+        if(Math.random()<.025)rocket();
+        rockets.forEach((r,i)=>{
+          r.trail.push({x:r.x,y:r.y});if(r.trail.length>8)r.trail.shift();
+          r.x+=r.vx;r.y+=r.vy;r.vy+=.16;
+          r.trail.forEach((p,j)=>{ctx.globalAlpha=j/r.trail.length*.6;ctx.fillStyle=r.pal[1];ctx.beginPath();ctx.arc(p.x,p.y,1.5,0,6.28);ctx.fill();});
+          if(r.vy>=-.3||r.y<=r.ty){burst(r.x,r.y,r.pal);rockets.splice(i,1);}
+        });
+        sparks.forEach((p,i)=>{
+          p.vx*=.985;p.vy=p.vy*.985+.05;p.x+=p.vx;p.y+=p.vy;p.life-=.012;
+          if(p.life<=0){sparks.splice(i,1);return;}
+          ctx.globalAlpha=p.life;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill();
+        });
+        ctx.globalAlpha=1;requestAnimationFrame(animateSky);
+      }
+      addEventListener('pointerdown',e=>{if(!e.target.closest('button'))burst(e.clientX,e.clientY,undefined,42)});
+      function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+      function later(fn,ms){timers.push(setTimeout(fn,ms))}
+      function setStage(n){
+        stage=n;stages.forEach((el,i)=>el.classList.toggle('active',i===n));
+        dots.forEach((d,i)=>{d.classList.toggle('active',i===n);d.classList.toggle('done',i<n)});
+        skip.classList.toggle('hidden',n===3);
+      }
+      function drawTree(){
+        const w=tree.width/dpr,h=tree.height/dpr,cx=w/2,base=h*.94,usable=h*.88;
+        tctx.clearRect(0,0,w,h);
+        for(let row=0;row<16;row++){
+          const y=base-(.12+row/16*.72)*usable,maxW=(1-row/16)*.42+.02,count=16;
+          if(.12+row/16*.72>progress)continue;
+          for(let k=0;k<count;k++){const x=cx+(k/(count-1)*2-1)*maxW*w;
+            tctx.fillStyle=row%4?'#2ea97a':'#ffd97d';tctx.beginPath();tctx.arc(x,y+(Math.random()-.5)*5,2,0,6.28);tctx.fill();
+          }
+        }
+        for(let i=0;i<24;i++){const y=.18+(i%8)*.075;if(y>progress)continue;
+          const maxW=(1-(y-.12)/.72)*.34,x=cx+((i*37)%100/50-1)*maxW*w,py=base-y*usable;
+          tctx.fillStyle=['#ff8fb1','#ffd97d','#fff','#ff6b98'][i%4];tctx.beginPath();tctx.arc(x,py,3.5,0,6.28);tctx.fill();
+        }
+        if(progress>.84){const py=base-.875*usable;tctx.fillStyle='#fff5cc';tctx.beginPath();
+          for(let i=0;i<10;i++){const r=i%2?6:14,a=Math.PI*i/5-Math.PI/2,x=cx+Math.cos(a)*r,y=py+Math.sin(a)*r;i?tctx.lineTo(x,y):tctx.moveTo(x,y)}tctx.closePath();tctx.fill();
+        }
+        if(stage===1)treeFrame=requestAnimationFrame(drawTree);
+      }
+      function run(n){
+        clearTimers();if(treeFrame)cancelAnimationFrame(treeFrame);setStage(n);
+        if(n===0){
+          burst(W*.28,H*.26,undefined,50);later(()=>burst(W*.72,H*.22,undefined,50),550);later(()=>run(1),4300);
+        }else if(n===1){
+          progress=0;document.getElementById('treeCaption').textContent='Drawing the New Year tree… ✨';
+          const start=performance.now();
+          function step(){
+            progress=Math.min(1,(performance.now()-start)/3600);drawTree();
+            if(progress<1)requestAnimationFrame(step);else{document.getElementById('treeCaption').textContent='Ready to welcome 2027? 🌟';burst(W*.5,H*.28,undefined,46)}
+          }step();later(()=>run(2),4900);
+        }else if(n===2){
+          document.getElementById('year').classList.remove('switch');
+          document.getElementById('yearKicker').textContent='Goodbye 2026…';
+          later(()=>{document.getElementById('year').classList.add('switch');document.getElementById('yearKicker').textContent='And hello to a happy new year ✨';burst(W*.35,H*.32,undefined,54);burst(W*.65,H*.30,undefined,54)},1600);
+          later(()=>run(3),4600);
+        }else{
+          lines.forEach(l=>l.classList.remove('show'));hearts.classList.remove('show');
+          later(()=>lines[0].classList.add('show'),350);later(()=>lines[1].classList.add('show'),1400);later(()=>lines[2].classList.add('show'),2700);
+          later(()=>{hearts.classList.add('show');burst(W*.5,H*.22,undefined,48)},3900);
+        }
+      }
+      skip.onclick=()=>{if(stage<3)run(stage+1)};replay.onclick=()=>run(0);
+      animateSky();run(0);
+    })();
+  </script>
+</body>
+</html>
